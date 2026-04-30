@@ -26,6 +26,7 @@ if (file_exists($envFile)) {
 
 // ─── Directory constants ───────────────────────────────────────────────────────
 define('ROOT_DIR',      __DIR__);
+define('SHOP_VERSION',  trim(file_get_contents(__DIR__ . '/VERSION')) ?: '0.0.0');
 define('PUBLIC_DIR',    ROOT_DIR . '/public');
 define('SRC_DIR',       ROOT_DIR . '/src');
 define('TEMPLATES_DIR', ROOT_DIR . '/templates');

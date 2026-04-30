@@ -16,6 +16,7 @@ class Product {
     public readonly string $status;  // active | draft | archived
     public readonly string $name;
     public readonly string $descriptionHtml;
+    public readonly bool $hasImage;
 
     /** @var array<array{id: string, label: string, options: string[]}> */
     public readonly array $variants;
@@ -25,6 +26,9 @@ class Product {
 
     /** @var array<string, array{net: float}> currency => pricing */
     public readonly array $pricing;
+
+    /** Static cache for VAT config — loaded once per request lifecycle. */
+    private static ?array $vatConfigCache = null;
 
     public readonly string $baseCurrency;
 
@@ -45,6 +49,10 @@ class Product {
         $this->categories     = (array)  ($p['categories'] ?? []);
         $this->descriptionHtml = $descriptionHtml;
         $this->baseCurrency   = (string) ($toml['pricing']['base_currency'] ?? 'EUR');
+
+        // Image check — done once at load time, not per-request in templates
+        $thumbPath = PUBLIC_DIR . '/assets/images/products/' . $this->slug . '/thumb.jpg';
+        $this->hasImage = file_exists($thumbPath);
 
         // Name from i18n section, falling back to English, then slug
         $i18n       = $toml['i18n'] ?? [];
@@ -146,6 +154,11 @@ class Product {
             } // end of try
         }; // end of foreach
 
+        // Sort by localized product name
+        usort($products, static function (Product $a, Product $b): int {
+            return strcasecmp($a->name, $b->name);
+        });
+
         return $products;
     } // end of loadAll
 
@@ -154,7 +167,6 @@ class Product {
     /** Net price in the given currency (0 if currency not configured). */
     public function netPrice(string $currency): float {
         $currency = strtoupper($currency);
-        // Try exact currency, then fallback to base currency
         if (isset($this->pricing[$currency])) {
             return $this->pricing[$currency]['net'];
         }; // end of exact match
@@ -166,13 +178,12 @@ class Product {
 
     /** Gross price (net + VAT) for the given currency + country. */
     public function grossPrice(string $currency, string $country): float {
-        static $vatConfig = null;
-        if ($vatConfig === null) {
-            $vatConfig = require CONFIG_DIR . '/vat.php';
+        if (self::$vatConfigCache === null) {
+            self::$vatConfigCache = require CONFIG_DIR . '/vat.php';
         }; // end of lazy load
 
         $net     = $this->netPrice($currency);
-        $vatRate = (float) ($vatConfig[$country] ?? 0.0);
+        $vatRate = (float) (self::$vatConfigCache[$country] ?? 0.0);
         return round($net * (1 + $vatRate), 2);
     } // end of grossPrice
 

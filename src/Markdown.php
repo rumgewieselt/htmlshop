@@ -16,6 +16,11 @@ declare(strict_types=1);
  *
  * Output is safe HTML — all inline content that isn't a known inline pattern
  * passes through htmlspecialchars. Links are validated to http/https only.
+ *
+ * Security: uses a two-pass tokenization approach. Known inline patterns are
+ * extracted into placeholder tokens FIRST, then the entire remaining string
+ * is escaped. Tokens are restored after escaping. This guarantees that
+ * everything outside recognized patterns is safely escaped.
  */
 class Markdown {
 
@@ -114,68 +119,92 @@ class Markdown {
     // ── Inline rendering ──────────────────────────────────────────────────────
 
     private static function renderInline(string $text): string {
-        // Escape HTML first, then restore safe patterns
-        // We process inline markdown on already-escaped text by using
-        // placeholders for special chars, then restoring them.
-        // Instead: escape only what isn't already a markdown pattern.
+        // Two-pass tokenization approach for safe inline rendering:
+        // 1. Extract all known inline patterns into placeholder tokens
+        // 2. Escape the entire remaining string with htmlspecialchars()
+        // 3. Restore tokens (which contain already-safe HTML)
+        // This guarantees everything outside recognized patterns is escaped.
 
-        // Links [text](url) — validate URL before escaping
+        $tokens     = [];
+        $tokenIndex = 0;
+
+        $tokenize = static function (string $html) use (&$tokens, &$tokenIndex): string {
+            $placeholder = "\x00TOKEN{$tokenIndex}\x00";
+            $tokens[$placeholder] = $html;
+            $tokenIndex++;
+            return $placeholder;
+        }; // end of $tokenize
+
+        // Links [text](url) — validate URL, block non-http(s)
         $text = preg_replace_callback(
             '/\[([^\]]+)\]\(([^)]+)\)/',
-            static function (array $m): string {
-                $label = htmlspecialchars($m[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            static function (array $m) use ($tokenize): string {
+                $label = $m[1];
                 $href  = filter_var(trim($m[2]), FILTER_VALIDATE_URL);
-                if ($href === false) { return $label; }
+                if ($href === false) { return $m[0]; }
                 $scheme = strtolower((string) parse_url($href, PHP_URL_SCHEME));
-                if (!in_array($scheme, ['http', 'https'], true)) { return $label; }
-                $safeHref = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                return "<a href=\"{$safeHref}\">{$label}</a>";
+                if (!in_array($scheme, ['http', 'https'], true)) { return $m[0]; }
+                $safeLabel = htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $safeHref  = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                return $tokenize("<a href=\"{$safeHref}\">{$safeLabel}</a>");
             },
             $text
         ) ?? $text;
 
-        // Inline code (must come before bold/italic to avoid processing backtick content)
+        // Inline code — extract and replace with token
         $text = preg_replace_callback(
             '/`([^`]+)`/',
-            static function (array $m): string {
-                return '<code>' . htmlspecialchars($m[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code>';
+            static function (array $m) use ($tokenize): string {
+                $safe = htmlspecialchars($m[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                return $tokenize("<code>{$safe}</code>");
             },
             $text
         ) ?? $text;
 
-        // Escape remaining HTML (but not our already-generated tags)
-        // We do this by processing the text in segments between existing tags
-        $text = self::escapeOutsideTags($text);
-
         // Strikethrough ~~text~~
-        $text = preg_replace('/~~(.+?)~~/', '<s>$1</s>', $text) ?? $text;
+        $text = preg_replace_callback(
+            '/~~(.+?)~~/',
+            static function (array $m) use ($tokenize): string {
+                $safe = htmlspecialchars($m[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                return $tokenize("<s>{$safe}</s>");
+            },
+            $text
+        ) ?? $text;
 
         // Bold **text** or __text__
-        $text = preg_replace('/\*\*(.+?)\*\*|__(.+?)__/', '<strong>$1$2</strong>', $text) ?? $text;
+        $text = preg_replace_callback(
+            '/\*\*(.+?)\*\*|__(.+?)__/',
+            static function (array $m) use ($tokenize): string {
+                $content = $m[1] !== '' ? $m[1] : $m[2];
+                $safe = htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                return $tokenize("<strong>{$safe}</strong>");
+            },
+            $text
+        ) ?? $text;
 
-        // Italic *text* or _text_ (not preceded by another * or _)
-        $text = preg_replace('/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/', '<em>$1</em>', $text) ?? $text;
-        $text = preg_replace('/(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/', '<em>$1</em>', $text) ?? $text;
+        // Italic *text* or _text_
+        $text = preg_replace_callback(
+            '/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/',
+            static function (array $m) use ($tokenize): string {
+                $safe = htmlspecialchars($m[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                return $tokenize("<em>{$safe}</em>");
+            },
+            $text
+        ) ?? $text;
+        $text = preg_replace_callback(
+            '/(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/',
+            static function (array $m) use ($tokenize): string {
+                $safe = htmlspecialchars($m[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                return $tokenize("<em>{$safe}</em>");
+            },
+            $text
+        ) ?? $text;
 
-        return $text;
+        // Escape everything remaining (plain text between tokens)
+        $text = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        // Restore all tokens
+        return str_replace(array_keys($tokens), array_values($tokens), $text);
     } // end of renderInline
-
-    /**
-     * Escape HTML special characters in the text portions of a string that
-     * contains already-safe HTML tags (from our own inline renderer).
-     */
-    private static function escapeOutsideTags(string $text): string {
-        // Split on HTML tags, escape the non-tag portions
-        $parts  = preg_split('/(<[^>]+>)/', $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$text];
-        $result = '';
-        foreach ($parts as $part) {
-            if (str_starts_with($part, '<') && str_ends_with($part, '>')) {
-                $result .= $part; // already a tag, keep as-is
-            } else {
-                $result .= htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            }; // end of tag check
-        }; // end of foreach
-        return $result;
-    } // end of escapeOutsideTags
 
 }; // end of Markdown

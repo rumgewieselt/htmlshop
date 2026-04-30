@@ -78,7 +78,7 @@ $err = static fn(string $k): string
               <?php foreach ($result['items'] as $item): ?>
                 <tr>
                   <td>
-                    <?= $e($item['product_slug']) ?>
+                    <?= $e($item['product_name'] ?? $item['product_slug']) ?>
                     <?php if ($item['variant_key']): ?>
                       <small> (<?= $e($item['variant_key']) ?>)</small>
                     <?php endif; ?>

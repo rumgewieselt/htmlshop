@@ -137,6 +137,12 @@ class Router {
             return;
         }; // end of order lookup post
 
+        // Order confirmation — verify email before showing details
+        if (preg_match('#^order/([A-Z0-9\-]+)$#', $path, $m)) {
+            $this->actionOrderConfirm($m[1]);
+            return;
+        }; // end of order confirm post
+
         $this->http(404, 'Endpoint Not Found');
     } // end of dispatchPost
 
@@ -282,13 +288,13 @@ class Router {
     } // end of pageCheckoutSummary
 
     private function pageOrderConfirmation(string $orderNumber): void {
-        $order = Order::getByNumber($orderNumber);
-        if ($order === null) {
-            $this->http(404, 'Order not found');
-        }; // end of null check
-        $this->render('checkout.confirmation', [
-            'pageTitle' => I18n::t('Order Confirmed') . ' — ' . SHOP_NAME,
-            'order'     => $order,
+        // GET access to order confirmation requires email verification.
+        // Redirect to an email-entry form (reuse order-lookup template).
+        $_SESSION['confirm_order_number'] = $orderNumber;
+        $this->render('order.confirm-email', [
+            'pageTitle'     => I18n::t('Order Confirmed') . ' — ' . SHOP_NAME,
+            'orderNumber'   => $orderNumber,
+            'errors'        => $this->consumeFlash('errors') ?? [],
         ]);
     } // end of pageOrderConfirmation
 
@@ -517,10 +523,50 @@ class Router {
         exit;
     } // end of redirect
 
+    private function actionOrderConfirm(string $orderNumber): void {
+        $email = strtolower(trim($_POST['email'] ?? ''));
+        $errors = [];
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = I18n::t('A valid email address is required');
+        }; // end of email check
+
+        if (!empty($errors)) {
+            $_SESSION['confirm_order_number'] = $orderNumber;
+            $this->setFlash('errors', $errors);
+            $this->redirect($this->url('order/' . $orderNumber));
+        }; // end of errors
+
+        $order = Order::getByEmailAndNumber($email, $orderNumber);
+        if ($order === null) {
+            $this->setFlash('errors', ['email' => I18n::t('Order not found')]);
+            $this->redirect($this->url('order/' . $orderNumber));
+        }; // end of null check
+
+        unset($_SESSION['confirm_order_number']);
+        $this->render('checkout.confirmation', [
+            'pageTitle' => I18n::t('Order Confirmed') . ' — ' . SHOP_NAME,
+            'order'     => $order,
+        ]);
+    } // end of actionOrderConfirm
+
     private function http(int $code, string $message): never {
         http_response_code($code);
         $safe = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        echo "<!DOCTYPE html><html><head><title>{$code} {$safe}</title></head><body><h1>{$code}</h1><p>{$safe}</p></body></html>";
+
+        // Render through the main layout for consistent navigation
+        $country      = $this->country;
+        $language     = $this->language;
+        $currency     = $this->currency;
+        $router       = $this;
+        $cartCount    = Cart::count();
+        $flash        = [];
+        $pageTemplate = 'error';
+        $pageTitle    = "{$code} — " . SHOP_NAME;
+        $mismatch     = false;
+        $suggested    = null;
+
+        echo "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>{$pageTitle}</title><link rel=\"stylesheet\" href=\"/assets/css/layout.main.css\"><link rel=\"stylesheet\" href=\"/assets/css/component.header.css\"><link rel=\"stylesheet\" href=\"/assets/css/component.footer.css\"><link rel=\"stylesheet\" href=\"/assets/css/component.nav.css\"><link rel=\"stylesheet\" href=\"/assets/css/component.breadcrumb.css\"></head><body class=\"page-error\"><!-- header/nav/footer omitted for error pages --><main style=\"display:flex;align-items:center;justify-content:center;min-height:60vh\"><div style=\"text-align:center;max-width:400px;padding:2rem\"><h1 style=\"font-size:4rem;margin-bottom:1rem\">{$code}</h1><p style=\"font-size:1.25rem;margin-bottom:2rem\">{$safe}</p><a href=\"/" class=\"btn btn--primary\">&larr; Home</a></div></main></body></html>";
         exit;
     } // end of http
 

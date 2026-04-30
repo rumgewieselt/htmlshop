@@ -13,9 +13,7 @@ $isNew       = in_array('new', $product->categories, true);
   <article class="product-card">
     <a href="<?= $e($router->url('products/' . $product->slug)) ?>" class="product-card__link" tabindex="-1" aria-hidden="true">
       <div class="product-card__image-wrap">
-        <?php
-        $imgPath = PUBLIC_DIR . '/assets/images/products/' . $product->slug . '/thumb.jpg';
-        if (file_exists($imgPath)): ?>
+        <?php if ($product->hasImage): ?>
           <img src="/assets/images/products/<?= $e($product->slug) ?>/thumb.jpg"
                alt="<?= $e($product->name) ?>"
                class="product-card__image"

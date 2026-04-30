@@ -14,7 +14,7 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
       <span class="admin-stat__label">Pending payment</span>
     </div>
     <div class="admin-stat">
-      <span class="admin-stat__value">€<?= number_format($totalRevenue, 2) ?></span>
+      <span class="admin-stat__value"><?= $e(Product::formatPrice($totalRevenue, 'EUR')) ?></span>
       <span class="admin-stat__label">Total revenue</span>
     </div>
   </div>

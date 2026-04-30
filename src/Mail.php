@@ -132,10 +132,12 @@ class Mail {
     private static function renderOrderConfirmationHtml(array $order): string {
         $n   = htmlspecialchars($order['order_number'], ENT_QUOTES, 'UTF-8');
         $cur = $order['currency'];
+        $bank = require CONFIG_DIR . '/bank.php';
+        $e2  = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         $itemsHtml = '';
         foreach ($order['items'] as $item) {
-            $name    = htmlspecialchars($item['product_slug'], ENT_QUOTES, 'UTF-8');
+            $name    = htmlspecialchars($item['product_name'] ?? $item['product_slug'], ENT_QUOTES, 'UTF-8');
             $variant = $item['variant_key'] ? ' (' . htmlspecialchars($item['variant_key'], ENT_QUOTES, 'UTF-8') . ')' : '';
             $gross   = Product::formatPrice((float) $item['unit_gross'], $cur);
             $qty     = (int) $item['quantity'];
@@ -156,9 +158,9 @@ class Mail {
         <h2>Payment Instructions</h2>
         <p>Please transfer <strong>{$total}</strong> to the following bank account, quoting your order number <strong>{$n}</strong> as the payment reference:</p>
         <ul>
-          <li><strong>Bank:</strong> Example Bank</li>
-          <li><strong>IBAN:</strong> DE00 0000 0000 0000 0000 00</li>
-          <li><strong>BIC:</strong> EXAMPLEXXX</li>
+          <li><strong>Bank:</strong> {$e2($bank['name'])}</li>
+          <li><strong>IBAN:</strong> {$e2($bank['iban'])}</li>
+          <li><strong>BIC:</strong> {$e2($bank['bic'])}</li>
           <li><strong>Reference:</strong> {$n}</li>
         </ul>
         <p>Your order will be processed once payment is received.</p>
@@ -171,14 +173,16 @@ class Mail {
     } // end of renderOrderConfirmationHtml
 
     private static function renderOrderConfirmationText(array $order): string {
-        $n   = $order['order_number'];
-        $cur = $order['currency'];
+        $n    = $order['order_number'];
+        $cur  = $order['currency'];
+        $bank = require CONFIG_DIR . '/bank.php';
 
         $items = '';
         foreach ($order['items'] as $item) {
+            $name    = $item['product_name'] ?? $item['product_slug'];
             $variant = $item['variant_key'] ? " ({$item['variant_key']})" : '';
             $gross   = Product::formatPrice((float) $item['unit_gross'], $cur);
-            $items  .= "  - {$item['product_slug']}{$variant} x{$item['quantity']}  {$gross}\n";
+            $items  .= "  - {$name}{$variant} x{$item['quantity']}  {$gross}\n";
         }; // end of items loop
 
         $total = Product::formatPrice((float) $order['total_gross'], $cur);
@@ -194,9 +198,9 @@ class Mail {
 
         PAYMENT INSTRUCTIONS:
         Please transfer {$total} to:
-          Bank:      Example Bank
-          IBAN:      DE00 0000 0000 0000 0000 00
-          BIC:       EXAMPLEXXX
+          Bank:      {$bank['name']}
+          IBAN:      {$bank['iban']}
+          BIC:       {$bank['bic']}
           Reference: {$n}
 
         Your order will be processed once payment is received.

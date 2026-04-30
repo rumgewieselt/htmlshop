@@ -29,8 +29,7 @@ $breadcrumbs = [
           <?php foreach ($lines as $line): ?>
             <article class="cart-item">
               <div class="cart-item__image-wrap">
-                <?php $imgPath = PUBLIC_DIR . '/assets/images/products/' . $line['slug'] . '/thumb.jpg'; ?>
-                <?php if (file_exists($imgPath)): ?>
+                <?php if ($line['has_image']): ?>
                   <img
                     src="/assets/images/products/<?= $e($line['slug']) ?>/thumb.jpg"
                     alt="<?= $e($line['name']) ?>"

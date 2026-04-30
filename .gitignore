@@ -1,0 +1,6 @@
+.env
+.DS_Store
+storage/shop.sqlite
+storage/sessions/sess_*
+storage/sessions/*.php
+public/assets/images/products/*/

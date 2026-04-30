@@ -1,0 +1,22 @@
+/* component.price.css */
+
+shop-price {
+  font-size: var(--size-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+shop-price[was] {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-normal);
+  font-size: var(--size-base);
+}
+
+shop-price small,
+.product-card__vat-note,
+.product-detail__vat-info {
+  font-size: var(--size-xs);
+  font-weight: var(--weight-normal);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,43 @@
+/* component.cart-summary.css */
+
+.cart-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  text-decoration: none;
+  color: rgba(255,255,255,.8);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--btn-radius);
+  transition: color var(--transition), background var(--transition);
+  position: relative;
+}
+
+.cart-link:hover {
+  color: var(--color-surface);
+  background: rgba(255,255,255,.08);
+}
+
+.cart-link__icon svg { width: 22px; height: 22px; }
+
+.cart-link__label {
+  font-size: var(--size-sm);
+  font-weight: var(--weight-medium);
+}
+
+.cart-link__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  color: white;
+  font-size: var(--size-xs);
+  font-weight: var(--weight-bold);
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  line-height: 1;
+}
+
+@media (max-width: 480px) {
+  .cart-link__label { display: none; }
+}

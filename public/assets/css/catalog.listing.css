@@ -1,0 +1,158 @@
+/* catalog.listing.css */
+
+.catalog-listing { padding: var(--space-xl) 0 var(--space-3xl); }
+
+.catalog-listing__header { margin-bottom: var(--space-xl); }
+
+.catalog-listing__title {
+  font-size: var(--size-4xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.04em;
+  color: var(--color-primary);
+}
+
+/* Filters */
+.catalog-listing__filters { margin-bottom: var(--space-xl); }
+
+.catalog-listing__filter-row {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.catalog-listing__search-input {
+  flex: 1;
+  min-width: 200px;
+  max-width: 360px;
+}
+
+.catalog-listing__category-select { max-width: 200px; }
+
+.catalog-listing__filter-btn { flex-shrink: 0; }
+
+/* Empty state */
+.catalog-listing__empty {
+  padding: var(--space-3xl) 0;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--size-lg);
+}
+
+/* Product grid */
+shop-cards.catalog-listing__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-lg);
+}
+
+/* Locale switcher in header context */
+.locale-switcher {
+  position: relative;
+}
+.locale-switcher__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  cursor: pointer;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--btn-radius);
+  border: 1px solid rgba(255,255,255,.2);
+  background: transparent;
+  color: rgba(255,255,255,.8);
+  font-size: var(--size-sm);
+  font-weight: var(--weight-medium);
+  list-style: none;
+  user-select: none;
+  transition: background var(--transition);
+}
+.locale-switcher__trigger::-webkit-details-marker { display: none; }
+.locale-switcher[open] .locale-switcher__trigger,
+.locale-switcher__trigger:hover {
+  background: rgba(255,255,255,.1);
+  color: white;
+}
+.locale-switcher__panel {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-md);
+  min-width: 240px;
+  z-index: 200;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+.locale-switcher__group { border: none; }
+.locale-switcher__group-label {
+  font-size: var(--size-xs);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-sm);
+  display: block;
+}
+.locale-switcher__list { display: flex; flex-direction: column; gap: 2px; list-style: none; }
+.locale-switcher__option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--color-text);
+  font-size: var(--size-sm);
+  transition: background var(--transition);
+}
+.locale-switcher__option:hover { background: var(--color-surface-alt); }
+.locale-switcher__option--active {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+.locale-switcher__currency {
+  font-size: var(--size-xs);
+  color: var(--color-text-muted);
+}
+.locale-switcher__option--active .locale-switcher__currency {
+  color: rgba(255,255,255,.6);
+}
+
+/* Locale banner */
+.locale-banner {
+  border-radius: 0;
+  border-left: none;
+  border-bottom: 1px solid rgba(26,74,122,.2);
+}
+.locale-banner__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  flex-wrap: wrap;
+}
+.locale-banner__message { font-size: var(--size-sm); }
+.locale-banner__switch-link { font-weight: var(--weight-bold); }
+.locale-banner__dismiss { margin-left: auto; }
+.locale-banner__dismiss-btn {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: var(--btn-radius);
+  padding: var(--space-xs) var(--space-sm);
+  cursor: pointer;
+  font-size: var(--size-xs);
+  opacity: 0.7;
+}
+.locale-banner__dismiss-btn:hover { opacity: 1; }
+
+@media (max-width: 768px) {
+  .catalog-listing__title { font-size: var(--size-3xl); }
+  shop-cards.catalog-listing__grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--space-md);
+  }
+}

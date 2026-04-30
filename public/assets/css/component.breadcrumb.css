@@ -1,0 +1,29 @@
+/* component.breadcrumb.css */
+
+shop-breadcrumb { margin-bottom: var(--space-lg); display: block; }
+
+.breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  list-style: none;
+  font-size: var(--size-sm);
+  color: var(--color-text-muted);
+}
+
+.breadcrumb__item + .breadcrumb__item::before {
+  content: '/';
+  color: var(--color-border);
+  margin-right: var(--space-xs);
+}
+
+.breadcrumb__link {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+.breadcrumb__link:hover { color: var(--color-primary); text-decoration: underline; }
+
+.breadcrumb__current {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}

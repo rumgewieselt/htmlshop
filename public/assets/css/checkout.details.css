@@ -1,0 +1,5 @@
+/* checkout.details.css — shared checkout form styles */
+
+.checkout--details,
+.checkout--shipping,
+.checkout--summary { padding: var(--space-xl) 0 var(--space-3xl); }

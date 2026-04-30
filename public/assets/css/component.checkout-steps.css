@@ -1,0 +1,101 @@
+/* component.checkout-steps.css — shared across all checkout pages */
+
+.checkout-steps {
+  margin-bottom: var(--space-xl);
+}
+
+.checkout-steps__list {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  gap: 0;
+}
+
+/* Each step takes equal width */
+.checkout-steps__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--size-sm);
+  color: var(--color-text-muted);
+  flex: 1;
+  min-width: 0;
+}
+
+/* Connector line — fills the space between steps */
+.checkout-steps__step + .checkout-steps__step {
+  /* The connector sits before this step's content */
+}
+.checkout-steps__step + .checkout-steps__step::before {
+  content: '';
+  display: block;
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+  flex-shrink: 0;
+  margin-right: var(--space-sm);
+}
+
+/* Circle */
+.checkout-steps__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  font-size: var(--size-sm);
+  font-weight: var(--weight-bold);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* Label */
+.checkout-steps__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── States ─────────────────────────────────────────────────────────────── */
+
+/* Current step */
+.checkout-steps__step--current .checkout-steps__num {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+}
+.checkout-steps__step--current .checkout-steps__label {
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+}
+
+/* Completed step */
+.checkout-steps__step--done .checkout-steps__num {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 0; /* hide number, show checkmark via ::after */
+}
+.checkout-steps__step--done .checkout-steps__num::after {
+  content: '✓';
+  font-size: var(--size-sm);
+}
+.checkout-steps__step--done .checkout-steps__label {
+  color: var(--color-text-muted);
+}
+.checkout-steps__step--done + .checkout-steps__step::before {
+  background: var(--color-primary);
+}
+
+/* ── Mobile ─────────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .checkout-steps__label { display: none; }
+
+  /* Make connector lines shorter on mobile */
+  .checkout-steps__step + .checkout-steps__step::before {
+    margin-right: var(--space-xs);
+  }
+}

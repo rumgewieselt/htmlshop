@@ -1,0 +1,75 @@
+/* checkout.shipping.css */
+
+/* Shipping method selector */
+.shipping-methods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+/* Radio-based shipping option — input hidden, label is the whole card */
+.shipping-method {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 2px solid var(--color-border);
+  border-radius: var(--card-radius);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+  position: relative;
+}
+
+.shipping-method__input {
+  position: absolute;
+  opacity: 0;
+  width: 0; height: 0;
+}
+
+/* Selected state */
+.shipping-method:has(.shipping-method__input:checked) {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 4%, white);
+}
+
+/* Custom radio circle */
+.shipping-method::before {
+  content: '';
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  flex-shrink: 0;
+  transition: border-color var(--transition), background var(--transition);
+}
+.shipping-method:has(.shipping-method__input:checked)::before {
+  border-color: var(--color-primary);
+  background: radial-gradient(circle, var(--color-primary) 45%, transparent 50%);
+}
+
+.shipping-method:has(.shipping-method__input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.shipping-method:hover:not(:has(.shipping-method__input:checked)) {
+  border-color: var(--color-primary);
+}
+
+.shipping-method__details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.shipping-method__label   { font-weight: var(--weight-medium); }
+.shipping-method__days    { font-size: var(--size-sm); color: var(--color-text-muted); }
+.shipping-method__price   { font-weight: var(--weight-bold); font-size: var(--size-lg); white-space: nowrap; }
+
+.shipping-free-threshold {
+  font-size: var(--size-sm);
+  color: var(--color-success);
+  font-weight: var(--weight-medium);
+}

@@ -1,0 +1,28 @@
+/* component.nav.css */
+
+.site-nav__list {
+  display: flex;
+  gap: var(--space-lg);
+  list-style: none;
+}
+
+.site-nav__link {
+  color: rgba(255,255,255,.8);
+  text-decoration: none;
+  font-size: var(--size-sm);
+  font-weight: var(--weight-medium);
+  padding: var(--space-xs) 0;
+  border-bottom: 2px solid transparent;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.site-nav__link:hover,
+.site-nav__link[aria-current] {
+  color: var(--color-surface);
+  border-bottom-color: var(--color-accent);
+}
+
+@media (max-width: 600px) {
+  .site-nav__list { gap: var(--space-md); }
+  .site-nav__link { font-size: var(--size-xs); }
+}

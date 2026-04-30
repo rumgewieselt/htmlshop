@@ -1,0 +1,43 @@
+/* component.badge.css */
+
+shop-badge {
+  display: inline-block;
+  padding: 0.2em 0.6em;
+  border-radius: 99px;
+  font-size: var(--size-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+shop-badge[type="new"] {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+shop-badge[type="sale"] {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+shop-badge[type="low-stock"] {
+  background: #f59e0b;
+  color: #1c1c1c;
+}
+
+shop-badge[type="out-of-stock"] {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+shop-badge[type^="status-"] {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+shop-badge[type="status-pending_payment"] { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+shop-badge[type="status-paid"]            { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+shop-badge[type="status-shipped"]         { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+shop-badge[type="status-complete"]        { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+shop-badge[type="status-cancelled"]       { background: #fef2f2; color: #991b1b; border-color: #fecaca; }

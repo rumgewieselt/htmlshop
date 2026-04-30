@@ -1,0 +1,41 @@
+[product]
+slug       = "html-manifesto-poster"
+sku        = "HMP-001"
+type       = "physical"
+status     = "active"
+categories = ["prints", "new"]
+
+[pricing]
+base_currency = "EUR"
+
+  [pricing.EUR]
+  net = 19.90
+
+  [pricing.USD]
+  net = 22.00
+
+  [pricing.GBP]
+  net = 17.00
+
+  [pricing.CHF]
+  net = 21.00
+
+[[variants]]
+id      = "size"
+label   = "Size"
+options = ["A4", "A3", "A2"]
+
+[stock]
+"A4" = 50
+"A3" = 30
+"A2" = 15
+
+[i18n]
+  [i18n.eng]
+  name = "The HTML Manifesto — Art Print"
+
+  [i18n.deu]
+  name = "Das HTML-Manifest — Kunstdruck"
+
+  [i18n.fra]
+  name = "Le Manifeste HTML — Affiche"

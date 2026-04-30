@@ -1,0 +1,57 @@
+[product]
+slug       = "merino-tshirt"
+sku        = "MTS-001"
+type       = "physical"
+status     = "active"
+categories = ["apparel", "new"]
+
+[pricing]
+base_currency = "EUR"
+
+  [pricing.EUR]
+  net = 29.90
+
+  [pricing.USD]
+  net = 34.00
+
+  [pricing.GBP]
+  net = 26.00
+
+  [pricing.CHF]
+  net = 32.00
+
+[[variants]]
+id      = "size"
+label   = "Size"
+options = ["XS", "S", "M", "L", "XL", "XXL"]
+
+[[variants]]
+id      = "color"
+label   = "Color"
+options = ["Natural", "Slate", "Rust"]
+
+[stock]
+"XS-Natural" = 5
+"S-Natural"  = 12
+"M-Natural"  = 8
+"L-Natural"  = 6
+"XL-Natural" = 3
+"XS-Slate"   = 4
+"S-Slate"    = 9
+"M-Slate"    = 11
+"L-Slate"    = 2
+"XL-Slate"   = 0
+"S-Rust"     = 7
+"M-Rust"     = 5
+"L-Rust"     = 4
+"XL-Rust"    = 2
+
+[i18n]
+  [i18n.eng]
+  name = "Merino T-Shirt"
+
+  [i18n.deu]
+  name = "Merino T-Shirt"
+
+  [i18n.fra]
+  name = "T-shirt en laine mérinos"

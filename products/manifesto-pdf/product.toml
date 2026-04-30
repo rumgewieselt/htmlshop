@@ -1,0 +1,33 @@
+[product]
+slug       = "manifesto-pdf"
+sku        = "MPF-001"
+type       = "digital"
+status     = "active"
+categories = ["digital"]
+
+[pricing]
+base_currency = "EUR"
+
+  [pricing.EUR]
+  net = 0.00
+
+  [pricing.USD]
+  net = 0.00
+
+  [pricing.GBP]
+  net = 0.00
+
+  [pricing.CHF]
+  net = 0.00
+
+[stock]
+
+[i18n]
+  [i18n.eng]
+  name = "The HTML Manifesto — Free PDF"
+
+  [i18n.deu]
+  name = "Das HTML-Manifest — Kostenloses PDF"
+
+  [i18n.fra]
+  name = "Le Manifeste HTML — PDF gratuit"

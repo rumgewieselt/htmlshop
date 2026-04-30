@@ -42,6 +42,7 @@ $allCss = array_merge($cssBase, $cssPage);
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= $e($pageTitle ?? SHOP_NAME) ?></title>
   <meta name="description" content="<?= $e(SHOP_NAME . ' — HTML-first e-commerce') ?>">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <?php foreach ($allCss as $css): ?>
   <link rel="stylesheet" href="/assets/css/<?= $e($css) ?>.css">
   <?php endforeach; ?>

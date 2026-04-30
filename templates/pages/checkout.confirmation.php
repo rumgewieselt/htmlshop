@@ -3,6 +3,7 @@
 $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $t = static fn(string $k, array $a = []): string => I18n::t($k, $a);
 $cur = $order['currency'];
+$bank = require CONFIG_DIR . '/bank.php';
 ?>
 <section class="checkout checkout--confirmation">
   <div class="container">
@@ -33,7 +34,7 @@ $cur = $order['currency'];
           <?php foreach ($order['items'] as $item): ?>
             <tr>
               <td>
-                <?= $e($item['product_slug']) ?>
+                <?= $e($item['product_name'] ?? $item['product_slug']) ?>
                 <?php if ($item['variant_key']): ?>
                   <br><small class="text-muted"><?= $e($item['variant_key']) ?></small>
                 <?php endif; ?>
@@ -66,13 +67,13 @@ $cur = $order['currency'];
         </p>
         <dl class="bank-details">
           <div class="bank-details__row">
-            <dt>Bank</dt><dd>Example Bank</dd>
+            <dt>Bank</dt><dd><?= $e($bank['name']) ?></dd>
           </div>
           <div class="bank-details__row">
-            <dt>IBAN</dt><dd>DE00 0000 0000 0000 0000 00</dd>
+            <dt>IBAN</dt><dd><?= $e($bank['iban']) ?></dd>
           </div>
           <div class="bank-details__row">
-            <dt>BIC</dt><dd>EXAMPLEXXX</dd>
+            <dt>BIC</dt><dd><?= $e($bank['bic']) ?></dd>
           </div>
           <div class="bank-details__row">
             <dt><?= $e($t('Your order number')) ?></dt>

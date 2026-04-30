@@ -115,6 +115,7 @@ class DB {
                 id           INTEGER PRIMARY KEY AUTOINCREMENT,
                 order_id     INTEGER NOT NULL REFERENCES orders(id),
                 product_slug TEXT    NOT NULL,
+                product_name TEXT    NOT NULL DEFAULT \'\',
                 variant_key  TEXT,
                 quantity     INTEGER NOT NULL,
                 unit_net     REAL    NOT NULL,
@@ -145,6 +146,21 @@ class DB {
                 created_at    TEXT NOT NULL
             )
         ');
+
+        // ── Sequences table (for atomic order number generation) ─────────────
+        self::$pdo->exec('
+            CREATE TABLE IF NOT EXISTS sequences (
+                name        TEXT PRIMARY KEY,
+                next_val    INTEGER NOT NULL DEFAULT 1
+            )
+        ');
+
+        // ── Performance indexes ─────────────────────────────────────────────
+        // Safe to run on every boot: CREATE INDEX IF NOT EXISTS is idempotent.
+        self::$pdo->exec('CREATE INDEX IF NOT EXISTS idx_orders_email      ON orders(email)');
+        self::$pdo->exec('CREATE INDEX IF NOT EXISTS idx_orders_status     ON orders(status)');
+        self::$pdo->exec('CREATE INDEX IF NOT EXISTS idx_orders_created    ON orders(created_at)');
+        self::$pdo->exec('CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id)');
 
         // Seed the admin user from environment config if the table is empty
         $count = self::scalar('SELECT COUNT(*) FROM admin_users');

@@ -49,10 +49,11 @@ class Order {
 
         $totalGross = round($totals['subtotal_gross'] + $shippingGross, 2);
 
-        $orderNumber = self::generateOrderNumber();
-        $now         = date('c'); // ISO 8601
+        $now = date('c'); // ISO 8601
 
         DB::beginTransaction();
+        try {
+            $orderNumber = self::nextOrderNumber();
         try {
             DB::run(
                 'INSERT INTO orders
@@ -85,12 +86,13 @@ class Order {
                 $unitVat   = round($unitGross - $unitNet, 2);
                 DB::run(
                     'INSERT INTO order_items
-                        (order_id, product_slug, variant_key, quantity,
+                        (order_id, product_slug, product_name, variant_key, quantity,
                          unit_net, unit_vat, unit_gross)
-                     VALUES (?,?,?,?,?,?,?)',
+                     VALUES (?,?,?,?,?,?,?,?,?)',
                     [
                         $orderId,
                         $line['slug'],
+                        $line['name'],
                         $line['variant_key'],
                         $line['quantity'],
                         $unitNet,
@@ -206,14 +208,40 @@ class Order {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private static function generateOrderNumber(): string {
+    /**
+     * Generate the next order number using the sequences table.
+     * Runs inside the order transaction to prevent race conditions.
+     */
+    private static function nextOrderNumber(): string {
         $year = date('Y');
-        $seq  = (int) DB::scalar(
-            "SELECT COUNT(*) FROM orders WHERE order_number LIKE ?",
-            ["ORD-{$year}-%"]
+        $seqName = "order_{$year}";
+
+        // Ensure a row exists for this year
+        $exists = DB::one('SELECT next_val FROM sequences WHERE name = ?', [$seqName]);
+        if ($exists === null) {
+            // Find the current max for this year from existing orders
+            $maxSeq = (int) DB::scalar(
+                "SELECT MAX(CAST(SUBSTR(order_number, -5) AS INTEGER)) FROM orders WHERE order_number LIKE ?",
+                ["ORD-{$year}-%"]
+            );
+            DB::run(
+                'INSERT INTO sequences (name, next_val) VALUES (?, ?)',
+                [$seqName, $maxSeq + 1]
+            );
+        }; // end of ensure row
+
+        $row = DB::one('SELECT next_val FROM sequences WHERE name = ?', [$seqName])
+            ?? throw new RuntimeException('Failed to read order sequence');
+        $seq = (int) $row['next_val'];
+
+        // Increment for next order
+        DB::run(
+            'UPDATE sequences SET next_val = ? WHERE name = ?',
+            [$seq + 1, $seqName]
         );
-        return sprintf('ORD-%s-%05d', $year, $seq + 1);
-    } // end of generateOrderNumber
+
+        return sprintf('ORD-%s-%05d', $year, $seq);
+    } // end of nextOrderNumber
 
     private static function getItems(int $orderId): array {
         return DB::all('SELECT * FROM order_items WHERE order_id = ?', [$orderId]);

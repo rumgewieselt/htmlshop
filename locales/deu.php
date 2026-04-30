@@ -119,4 +119,12 @@ return [
     // Footer
     'All prices include VAT'            => 'Alle Preise inkl. MwSt.',
     'Payment: bank transfer'            => 'Zahlung: Überweisung',
+
+    // Order confirmation email gate
+    'Enter the email address used for this order to view details' => 'Geben Sie die E-Mail-Adresse ein, die für diese Bestellung verwendet wurde',
+    'View order'                       => 'Bestellung anzeigen',
+
+    // Shipping labels
+    'shipping.standard'                 => 'Standardversand',
+    'shipping.express'                 => 'Expressversand',
 ];

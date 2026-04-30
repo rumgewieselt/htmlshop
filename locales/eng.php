@@ -120,4 +120,12 @@ return [
     // Footer
     'All prices include VAT'            => 'All prices include VAT',
     'Payment: bank transfer'            => 'Payment: bank transfer',
+
+    // Order confirmation email gate
+    'Enter the email address used for this order to view details' => 'Enter the email address used for this order to view details',
+    'View order'                       => 'View order',
+
+    // Shipping labels
+    'shipping.standard'                 => 'Standard shipping',
+    'shipping.express'                 => 'Express shipping',
 ];

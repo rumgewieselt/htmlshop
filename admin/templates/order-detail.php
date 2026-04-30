@@ -74,6 +74,7 @@ $statusOptions = ['pending_payment', 'paid', 'processing', 'shipped', 'complete'
         <h2>Status</h2>
         <form method="POST" action="/admin/orders/<?= (int) $order['id'] ?>">
           <input type="hidden" name="action" value="update_status">
+          <?= Csrf::field() ?>
           <select name="status" class="input">
             <?php foreach ($statusOptions as $s): ?>
               <option value="<?= $e($s) ?>" <?= $order['status'] === $s ? 'selected' : '' ?>>
@@ -90,6 +91,7 @@ $statusOptions = ['pending_payment', 'paid', 'processing', 'shipped', 'complete'
         <h2>Add note</h2>
         <form method="POST" action="/admin/orders/<?= (int) $order['id'] ?>">
           <input type="hidden" name="action" value="add_note">
+          <?= Csrf::field() ?>
           <textarea name="note" class="input" rows="3" placeholder="Internal note…"><?= $e($order['notes'] ?? '') ?></textarea>
           <button type="submit" class="btn btn--secondary btn--sm">Save note</button>
         </form>
@@ -100,6 +102,7 @@ $statusOptions = ['pending_payment', 'paid', 'processing', 'shipped', 'complete'
         <h2>Send shipping email</h2>
         <form method="POST" action="/admin/orders/<?= (int) $order['id'] ?>">
           <input type="hidden" name="action" value="send_shipping_email">
+          <?= Csrf::field() ?>
           <div class="field">
             <label class="field__label" for="tracking">Tracking reference (optional)</label>
             <input type="text" id="tracking" name="tracking" class="input" placeholder="123456789">

@@ -99,7 +99,7 @@ return [
 
     // Search / filter
     'Search'                            => 'Rechercher',
-    'Search products...'                  => 'Rechercher des produits...',
+    'Search products…'                  => 'Rechercher des produits…',
     'Filter by category'                => 'Filtrer par catégorie',
     'All categories'                    => 'Toutes les catégories',
     'No products found'                 => 'Aucun produit trouvé',
@@ -118,5 +118,13 @@ return [
 
     // Footer
     'All prices include VAT'            => 'Tous les prix TTC',
-    'Payment: bank transfer'            => 'Paiement : virement bancaire',
+    'Payment: bank transfer'            => 'Paiement : virement bancaire',
+
+    // Order confirmation email gate
+    'Enter the email address used for this order to view details' => 'Entrez l\'adresse e-mail utilisée pour cette commande pour voir les détails',
+    'View order'                       => 'Voir la commande',
+
+    // Shipping labels
+    'shipping.standard'                 => 'Livraison standard',
+    'shipping.express'                 => 'Livraison express',
 ];

@@ -23,6 +23,7 @@ declare(strict_types=1);
 class Cart {
 
     private const SESSION_KEY = 'cart';
+    private const MAX_DISTINCT_ITEMS = 50;
 
     // ── Mutation ──────────────────────────────────────────────────────────────
 
@@ -71,6 +72,10 @@ class Cart {
         unset($item);
 
         if (!$found) {
+            $cartItems = $cart['items'];
+            if (count($cartItems) >= self::MAX_DISTINCT_ITEMS) {
+                throw new RuntimeException('Cart cannot contain more than ' . self::MAX_DISTINCT_ITEMS . ' different items');
+            }; // end of cart size check
             $id                  = self::newId();
             $cart['items'][$id]  = [
                 'slug'        => $slug,
@@ -170,6 +175,7 @@ class Cart {
                 'slug'        => $item['slug'],
                 'name'        => $product->name,
                 'type'        => $product->type,
+                'has_image'   => $product->hasImage,
                 'variant_key' => $item['variant_key'],
                 'quantity'    => (int) $item['quantity'],
                 'unit_net'    => $unitNet,

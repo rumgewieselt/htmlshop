@@ -35,6 +35,7 @@ session_start([
     'cookie_httponly' => true,
     'cookie_samesite' => 'Lax',
     'cookie_secure'   => isset($_SERVER['HTTPS']),
+    'cookie_lifetime' => 604800, // 7 days — cart persists across browser sessions
     'use_strict_mode' => true,
     'gc_maxlifetime'  => 86400, // 24 hours
 ]);

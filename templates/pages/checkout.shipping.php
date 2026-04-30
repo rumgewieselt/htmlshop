@@ -51,7 +51,7 @@ $vatRate       = (float) ($vatConfig[$country] ?? 0.0);
                     required
                   >
                   <span class="shipping-method__details">
-                    <span class="shipping-method__label"><?= $e($method['label']) ?></span>
+                    <span class="shipping-method__label"><?= $e($t($method['label'])) ?></span>
                     <span class="shipping-method__days"><?= $e($t('Estimated delivery: %s days', [$method['days']])) ?></span>
                   </span>
                   <span class="shipping-method__price"><?= $e($priceLabel) ?></span>

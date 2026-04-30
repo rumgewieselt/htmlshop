@@ -3,10 +3,9 @@
 $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $t = static fn(string $k, array $a = []): string => I18n::t($k, $a);
 
-// Gather all categories from all products
-$allProducts     = Product::loadAll($language);
+// Gather all categories from loaded products (no duplicate file reads)
 $allCategories   = [];
-foreach ($allProducts as $p) {
+foreach ($products as $p) {
     foreach ($p->categories as $cat) {
         if (!in_array($cat, ['new', 'sale'], true)) {
             $allCategories[] = $cat;
